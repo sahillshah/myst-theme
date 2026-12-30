@@ -242,7 +242,7 @@ export function useHeaders(selector: string, maxdepth: number) {
   const { intersecting } = useIntersectionObserver(elements);
   const [activeId, setActiveId] = useState<string>();
 
-  useEffect(() => {
+  const updateActiveHeading = useCallback(() => {
     // Use the theme's top offset (navbar height) + a bit of padding for filtering active headings to avoid over-shooting the header.
     const OFFSET_PX = topOffset - 10;
     // Prefer a heading marked as highlighted (e.g. focus/anchor) if one is currently intersecting.
@@ -276,6 +276,18 @@ export function useHeaders(selector: string, maxdepth: number) {
     const active = bestInActiveHeaderWindow?.el;
     if (highlighted || active) setActiveId(highlighted || active?.id);
   }, [intersecting, topOffset]);
+
+  useEffect(() => {
+    updateActiveHeading();
+    // A visible heading can enter the active window without changing its intersection.
+    if (!intersecting?.length) return;
+    const onScroll = throttle(updateActiveHeading, 100);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      onScroll.cancel();
+    };
+  }, [intersecting, updateActiveHeading]);
 
   const [headings, setHeadings] = useState<Heading[]>([]);
   useEffect(() => {
