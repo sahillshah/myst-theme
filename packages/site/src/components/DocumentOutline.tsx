@@ -76,7 +76,7 @@ const Headings = ({ headings, activeId }: Props) => (
           href={`#${heading.id}`}
           onClick={(e) => {
             e.preventDefault();
-            const el = document.querySelector(`#${heading.id}`) as HTMLElement | undefined;
+            const el = document.getElementById(heading.id);
             if (!el) return;
 
             el.scrollIntoView({ behavior: 'smooth' });
